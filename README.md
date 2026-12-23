@@ -34,6 +34,10 @@
 
 [IA y Programación Avanzada con Python y RBPi - PROF24](Prof24/Prof24.md)
 
+## Raspberry Pi PICO orientado al IOT con Micropython
+
+[RBPiPico IOT Micropython](RBPiPicoIOTmicropython/rbpicoiotmicropython.md)
+
 ---
 
 ![createcommons](createcommons2.png)
