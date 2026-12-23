@@ -5,6 +5,7 @@
     - [¿Qué es MicroPython?](#qué-es-micropython)
     - [Read-Evaluate-Print Loop](#read-evaluate-print-loop)
     - [Dispositivos que Soportan MicroPython](#dispositivos-que-soportan-micropython)
+    - [Editor Thonny IDE](#editor-thonny-ide)
   - [Control de Sensores y Actuadores](#control-de-sensores-y-actuadores)
   - [Conectividad y Proyectos IoT](#conectividad-y-proyectos-iot)
   - [Desarrollo de un Proyecto IoT completo](#desarrollo-de-un-proyecto-iot-completo)
@@ -58,6 +59,10 @@ flowchart LR
 - [X] Adafruit Circuit Playground Express
 - [X] Other ESP32/ESP8266 based boards
 - [X] Raspberry Pi Pico
+
+### Editor Thonny IDE
+
+Se recomienda [Thonny](https://thonny.org) para trabajar con ESP32 y ESP8266.
 
 ## Control de Sensores y Actuadores
 
