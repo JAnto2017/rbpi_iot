@@ -44,6 +44,10 @@
     - [Interrupciones de Temporizador](#interrupciones-de-temporizador)
       - [La Clase Timer](#la-clase-timer)
       - [Combinar Interrupciones Externas y Timer](#combinar-interrupciones-externas-y-timer)
+  - [I2C SCANER](#i2c-scaner)
+    - [Pines I2C en RBPi Pico](#pines-i2c-en-rbpi-pico)
+    - [Programas Ejemplos I2C en MicroPython](#programas-ejemplos-i2c-en-micropython)
+    - [Bibliotecas LCD en MicroPython](#bibliotecas-lcd-en-micropython)
   - [Control de Sensores y Actuadores](#control-de-sensores-y-actuadores)
   - [Conectividad y Proyectos IoT](#conectividad-y-proyectos-iot)
   - [Desarrollo de un Proyecto IoT completo](#desarrollo-de-un-proyecto-iot-completo)
@@ -928,8 +932,117 @@ while True:
   sleep(1)
 ```
 
+## I2C SCANER
 
+Utiliza dos líneas para la comunicación: `SDA`, `SCL`. Con un máximo de 128 sensores conectados.
 
+El I2C trabaja con direcciones asignadas a los sensores (_esclavos_) donde la RBPi Pico sería el _master_.
+
+### Pines I2C en RBPi Pico
+
+Los pines `I2C` predeterminados son:
+
+- `GPIO 4 (SDA)`.
+- `GPIO 5 (SCL)`.
+
+En RBPi Pico existen dos periféricos I2C disponibles: `I2C1` y el `I2C0`. Pudiendo usarse dos buses diferentes `I2C0` e `I2C1` simultáneamente, pero no se pueden usar dos `I2C1` o dos `I2C2` al mismo tiempo.
+
+La siguiente tabla muestra los pines para la comunicación `I2C`.
+
+| **I2C** | **SDA GPIOs** | **SCL GPIOs** |
+| ------- | ------------- | ------------- |
+| **I2C0** | GPIO0, GPIO4, GPIO8, GPIO12, GPIO16, GPIO20 | GPIO1, GPIO5, GPIO9, GPIO13, GPIO17, GPIO21 |
+| **I2C1** | GPIO2, GPIO6, GPIO10, GPIO14, GPIO18, GPIO26 | GPIO3, GPIO7, GPIO11, GPIO15, GPIO19, GPIO27 |
+
+### Programas Ejemplos I2C en MicroPython
+
+Programa de ejmplo, para encontrar la dirección hexadecimal de un periféricos I2C:
+
+```python
+# SCANER I2C para dirección HEX
+from machine import Pin, SoftI2C
+
+i2c = SoftI2C(scl=Pin(5), sda=Pin(4))
+
+print('I2C SCANNER')
+dispositivos = i2c.scan()
+
+if len(dispositivos) == 0:
+  print("No encontrado ningún dispositivo I2C")
+else:
+  print("Dispositivos I2C entrontrados: ", len(dispositivos))
+
+for un_dispo in dispositivos:
+  print("Dirección hexadecimal del dispositivo I2C es: ", hex(un_dispo))
+```
+
+Programa de ejemplo con pantallas LCD y conexión en I2C:
+
+```python
+# Pantallas LCD con I2C
+# SCL --> GPIO 5
+# SDA --> GPIO 4
+# VCC --> VBUS (5V)
+# GND --> GND
+```
+
+### Bibliotecas LCD en MicroPython
+
+Se requiere del uso de dos librerías: `api.py` y `lcd.py`, ambas disponibles en GitHub. Para instalarlas en IDE Thonny, seguir los siguientes pasos:
+
+1. Copiar el fichero y guardar en la RBPi Pico como: [lcd_api.py](/RBPiPicoIOTmicropython/proyectosRBPiPico/lcd_api.py).
+2. Copiar el fichero y guardar en la RBPi Pico como: [pico_i2c_lcd.py](/RBPiPicoIOTmicropython/proyectosRBPiPico/pico_i2c_lcd.py).
+3. Ambos ficheros, se tienen que agregar al proyecto.
+
+Programa de ejemplo, para mostrar cómo se trabaja con pantallas LCD:
+
+```python
+from machine import Pin, SoftI2C
+from pico_i2c_lcd import I2cLcd
+from time import sleep
+
+I2C_ADDR = 0x27   # dirección HEX del dispositivo I2C
+I2C_NUM_ROWS = 2  # filas del LCD
+I2C_NUM_COLS = 16 # columnas del LCD
+
+i2c = SoftI2C(sda=Pin(4), scl=Pin(5), freq=400000)  # F = 400 KHz
+
+lcd = I2cLcd(i2c, I2C_ADDR, I2C_NUM_ROWS, I2C_NUM_COLS)
+
+lcd.putstr('Funcionando OK')  # añadir texto en LCD
+lcd.clear()                   # borrar 
+lcd.move_to(0,1)              # posición del cursor COLUMNA, FILA
+```
+
+Programa de ejemplo, mostrando un texto estático en la pantalla LCD:
+
+```python
+# GPIO 4 --> SDA
+# GPIO 5 --> SCL
+from machine import Pin, SoftI2C
+from pico_i2c_lcd import I2cLcd
+from time import sleep
+
+I2C_ADDR = 0x27   # dirección HEX del dispositivo I2C
+I2C_NUM_ROWS = 2  # filas del LCD
+I2C_NUM_COLS = 16 # columnas del LCD
+
+i2c = SoftI2C(sda=Pin(4), scl=Pin(5), freq=400000)  # F = 400 KHz
+lcd = I2cLcd(i2c, I2C_ADDR, I2C_NUM_ROWS, I2C_NUM_COLS)
+
+try:
+  while True:
+    lcd.clear()
+    lcd.putstr("Texto en I Fila")
+    sleep(2)
+    lcd.clear()
+    lcd.move_to(0,1)  # COLUMNA, FILA => indica segunda fila
+    lcd.putstr("Texto en II Fila")
+    sleep(2)
+except KeyboardInterrupt:
+  lcd.backlight_off()
+  lcd.display_off()
+```
 
 - - -
 
